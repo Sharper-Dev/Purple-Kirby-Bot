@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Hosting;
 using NetCord;
+using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
 using NetCord.Hosting.Services;
 using NetCord.Hosting.Services.ApplicationCommands;
@@ -11,13 +12,13 @@ var token = builder.Configuration["Discord:Token"] ?? throw new InvalidOperation
 builder.Services.AddDiscordGateway(options =>
 {
     options.Token = token;
+    options.Intents = GatewayIntents.Guilds | GatewayIntents.GuildMessages | GatewayIntents.MessageContent;
 });
 builder.Services.AddApplicationCommands();
+builder.Services.AddGatewayHandlers(typeof(Program).Assembly);
 
 var host = builder.Build();
 
-host.AddSlashCommand("ping", "Ping!", () => "Pong!");
-host.AddUserCommand("Username", (User user) => user.Username);
-host.AddMessageCommand("Length", (RestMessage message) => message.Content.Length.ToString());
+host.AddModules(typeof(Program).Assembly);
 
 await host.RunAsync();
