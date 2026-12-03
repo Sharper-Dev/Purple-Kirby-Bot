@@ -8,7 +8,7 @@ namespace PurpleKirbyBot.Handlers
     {
         public ValueTask HandleAsync(Message message)
         {
-            logger.LogInformation("Message received: {Message}", message.Content);
+            // logger.LogInformation("Message received: {Message}", message.Content);
             return default;
         }
     }
