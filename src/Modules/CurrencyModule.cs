@@ -17,7 +17,7 @@ namespace PurpleKirbyBot.Modules
             userInfo.Stars = starsCount;
             await db.SaveChangesAsync();
         }
-
+        
         public async Task<UserInfo> GetOrCreateAsync(ulong userId)
         {
             var userInfo = await db.UserInfos.FindAsync(userId);
@@ -58,6 +58,30 @@ namespace PurpleKirbyBot.Modules
             var userInfo = await GetOrCreateAsync(userId);
 
             return userInfo.Stars;
+        }
+        
+        [SubSlashCommand("daily", "Claim daily stars.")]
+        public async Task GetDaily()
+        {
+            var userInfo = await GetOrCreateAsync(Context.User.Id);
+            var now = DateTime.UtcNow;
+
+            if ((now - userInfo.LastDailyClaimed).TotalHours < 24)
+            {
+                await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
+                {
+                    Content = $"Você já reivindicou suas estrelas diárias nas últimas 24 horas. Você poderá reivindicá-las novamente em {(userInfo.LastDailyClaimed.AddHours(24) - now).ToString(@"hh\:mm\:ss")} horas."
+                }));
+                return;
+            }
+            var currentStars = await GetUserStars(Context.User.Id);
+            await SetUserStars(Context.User.Id, currentStars + 1000);
+            await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
+            {
+                Content = $"Você reivindicou suas estrelas diárias! Você recebeu 1000 estrelas. :star:"
+            }));
+            userInfo.LastDailyClaimed = now;
+            await db.SaveChangesAsync();
         }
         
         [SubSlashCommand("send", "Sends stars to another user.")]
