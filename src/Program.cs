@@ -1,4 +1,8 @@
-﻿using Microsoft.Extensions.Hosting;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.EntityFrameworkCore;
+using PurpleKirbyBot.Database;
 using NetCord;
 using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
@@ -8,6 +12,8 @@ using NetCord.Rest;
 
 var builder = Host.CreateApplicationBuilder(args);
 
+var connectionString = "Data Source=PurpleKirbyBot.db";
+
 var token = builder.Configuration["Discord:Token"] ?? throw new InvalidOperationException("No token.");
 builder.Services.AddDiscordGateway(options =>
 {
@@ -16,9 +22,17 @@ builder.Services.AddDiscordGateway(options =>
 });
 builder.Services.AddApplicationCommands();
 builder.Services.AddGatewayHandlers(typeof(Program).Assembly);
+builder.Services.AddDbContext<BotDatabase>(options =>
+{
+    options.UseSqlite(connectionString);
+});
 
 var host = builder.Build();
-
+using (var scope = host.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<BotDatabase>();
+    dbContext.Database.EnsureCreated();
+}
 host.AddModules(typeof(Program).Assembly);
 
 await host.RunAsync();
