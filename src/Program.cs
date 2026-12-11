@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.EntityFrameworkCore;
 using PurpleKirbyBot.Database;
+using PurpleKirbyBot.Services;
 using NetCord;
 using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
@@ -26,7 +27,7 @@ builder.Services.AddDbContext<BotDatabase>(options =>
 {
     options.UseSqlite(connectionString);
 });
-
+builder.Services.AddScoped<CurrencyService>();
 var host = builder.Build();
 using (var scope = host.Services.CreateScope())
 {
